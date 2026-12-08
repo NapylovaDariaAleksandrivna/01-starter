@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proposal Builder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Proposal Builder</h1>
+      <p class="subtitle">Prepare a commercial proposal using the current service catalog.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <section class="panel">
+        <h2>1. Catalog</h2>
+        <form id="proposal-form" novalidate>
+          <div class="field">
+            <label for="client-name">Client name</label>
+            <input id="client-name" name="client_name" type="text" maxlength="80"
+                   autocomplete="off" placeholder="Vector Group" required>
+            <p class="hint">1–80 printable ASCII characters.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="catalog-table">
+              <thead>
+                <tr>
+                  <th scope="col">Select</th>
+                  <th scope="col">Service</th>
+                  <th scope="col">Category</th>
+                  <th scope="col" class="numeric">Unit price</th>
+                  <th scope="col">Quantity</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for service in services %}
+                <tr class="service-row" data-service-id="{{ service.id }}">
+                  <td>
+                    <input class="service-checkbox" type="checkbox"
+                           id="service-{{ service.id }}"
+                           aria-label="Select {{ service.name }}">
+                  </td>
+                  <td><label for="service-{{ service.id }}">{{ service.name }}</label></td>
+                  <td>{{ service.category }}</td>
+                  <td class="numeric">{{ service.price_display }}</td>
+                  <td>
+                    <input class="quantity-input" type="number" min="1" max="100"
+                           step="1" value="1" disabled
+                           aria-label="Quantity for {{ service.name }}">
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="calculate-button" class="button secondary">Calculate</button>
+            <button type="submit" id="save-button" class="button primary">Save proposal</button>
+          </div>
+          <p id="status-message" class="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel" id="result-panel" aria-live="polite" hidden>
+        <h2 id="result-title">Calculation</h2>
+        <div id="result-content"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Saved proposals</h2>
+        <button type="button" id="refresh-button" class="button secondary">Refresh</button>
+      </div>
+      <div id="proposals-list" class="proposals-list">
+        <p class="empty">Loading saved proposals…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>Local, single-user MVP. All data is synthetic.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
